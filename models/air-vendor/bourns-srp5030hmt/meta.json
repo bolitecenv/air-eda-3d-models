@@ -1,0 +1,23 @@
+{
+  "footprints": [
+    "AIR_Inductor:L_Bourns_SRP5030HMT_Recommended"
+  ],
+  "license": "CC0-1.0",
+  "author": "AIR-eda",
+  "source": "AIR-eda parametric B-Rep STEP (Bourns SRP5030HMT 5.6x5.2x2.8mm)",
+  "offset": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rotate": [
+    0.0,
+    0.0,
+    0.0
+  ]
+}

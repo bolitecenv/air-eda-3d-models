@@ -1,0 +1,23 @@
+{
+  "footprints": [
+    "AIR_Package:TI_DCN0008A_SOT-23-8"
+  ],
+  "license": "CC0-1.0",
+  "author": "AIR-eda",
+  "source": "AIR-eda parametric B-Rep STEP (TI DCN0008A SOT-23-8)",
+  "offset": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rotate": [
+    0.0,
+    0.0,
+    0.0
+  ]
+}

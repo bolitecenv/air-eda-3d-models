@@ -1,0 +1,23 @@
+{
+  "footprints": [
+    "AIR_Resistor:R_Vishay_WSLP1206_0m002-0m0059"
+  ],
+  "license": "CC0-1.0",
+  "author": "AIR-eda",
+  "source": "AIR-eda parametric B-Rep STEP (Vishay WSLP1206 3.2x1.6mm)",
+  "offset": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rotate": [
+    0.0,
+    0.0,
+    0.0
+  ]
+}

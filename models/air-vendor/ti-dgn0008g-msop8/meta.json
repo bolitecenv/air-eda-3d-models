@@ -1,0 +1,23 @@
+{
+  "footprints": [
+    "AIR_Package:TI_DGN0008G_TLV767"
+  ],
+  "license": "CC0-1.0",
+  "author": "AIR-eda",
+  "source": "AIR-eda parametric B-Rep STEP (TI DGN0008G MSOP-8 PowerPAD)",
+  "offset": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rotate": [
+    0.0,
+    0.0,
+    0.0
+  ]
+}

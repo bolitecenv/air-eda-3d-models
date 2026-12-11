@@ -1,0 +1,4 @@
+AIR-eda 3D Models (bolitecenv/air-eda-3d-models)
+
+- Original B-Rep STEP models in models/air-vendor/ were generated for AIR-eda footprints and released under CC0-1.0.
+- Package metadata (footprint_ref, license, author, placement transforms) is recorded per model in meta.json and aggregated in catalog.json.

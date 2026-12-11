@@ -1,0 +1,23 @@
+{
+  "footprints": [
+    "AIR_Renesas:PLQP0048KB-B_Fig0009e_0.25x1.20mm"
+  ],
+  "license": "CC0-1.0",
+  "author": "AIR-eda",
+  "source": "AIR-eda parametric B-Rep STEP (PLQP0048KB-B 7x7mm)",
+  "offset": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rotate": [
+    0.0,
+    0.0,
+    0.0
+  ]
+}
