@@ -1,0 +1,23 @@
+{
+  "footprints": [
+    "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+  ],
+  "license": "CC0-1.0",
+  "author": "AIR-eda",
+  "source": "AIR-eda parametric B-Rep STEP (HRO TYPE-C-31-M-12 USB-C Receptacle)",
+  "offset": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rotate": [
+    0.0,
+    0.0,
+    0.0
+  ]
+}

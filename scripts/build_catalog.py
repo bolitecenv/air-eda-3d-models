@@ -18,6 +18,7 @@ CATALOG_PATH = ROOT / "catalog.json"
 ALLOWED_LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT"}
 PACK_TITLES = {
     "air-vendor": "AIR-eda Custom & Vendor Packages (Renesas / TI / Bourns / Vishay)",
+    "air-connectors": "AIR-eda Standard Connectors (USB-C / PMOD Right-Angle Pin Sockets)",
 }
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 MAX_STEP_BYTES = 16 * 1024 * 1024

@@ -16,9 +16,11 @@ COL_EPOXY_DARK = (0.13, 0.13, 0.15)
 COL_PIN1_MARK = (0.78, 0.78, 0.80)
 COL_METAL_SILVER = (0.82, 0.84, 0.86)
 COL_METAL_STEEL = (0.72, 0.75, 0.78)
+COL_METAL_GOLD = (0.88, 0.74, 0.24)
 COL_METAL_COPPER = (0.80, 0.68, 0.42)
 COL_FERRITE = (0.22, 0.23, 0.26)
 COL_SHUNT_ALLOY = (0.34, 0.36, 0.39)
+COL_HOUSING_BLACK = (0.15, 0.15, 0.17)
 
 
 def fmt_real(value: float) -> str:
@@ -352,6 +354,181 @@ def gen_vishay_wslp1206() -> str:
     return w.finish("vishay-wslp1206.step", "AIR-eda Vishay WSLP1206 Shunt Resistor")
 
 
+def gen_usb_c_hro_type_c_31_m_12() -> str:
+    """Generate HRO TYPE-C-31-M-12 USB-C receptacle (origin at pad origin, opening at -Y)."""
+    w = StepWriter()
+    solids: list[int] = []
+    hw = 4.47
+    shell_h = 3.16
+    wall_t = 0.36
+    r_out = 1.20
+    y_front = -3.90
+    y_rear = 3.54
+
+    def x_out(z: float) -> float:
+        zc = max(0.0, min(shell_h, z))
+        straight = hw - r_out
+        if zc < r_out:
+            dz = r_out - zc
+            return straight + math.sqrt(max(0.0, r_out * r_out - dz * dz))
+        if zc > shell_h - r_out:
+            dz = zc - (shell_h - r_out)
+            return straight + math.sqrt(max(0.0, r_out * r_out - dz * dz))
+        return hw
+
+    def add_box(name: str, x0: float, y0: float, x1: float, y1: float, z0: float, z1: float, col: tuple[float, float, float]) -> None:
+        s = w.box(name, x0, y0, x1, y1, z0, z1)
+        w.colour(s, col)
+        solids.append(s)
+
+    # Stadium / obround stainless shell with flush curved side walls
+    xb = x_out(wall_t * 0.5)
+    add_box("shell_bot", -xb, y_front, xb, y_rear, 0.0, wall_t, COL_METAL_STEEL)
+    xt = x_out(shell_h - wall_t * 0.5)
+    add_box("shell_top", -xt, y_front, xt, y_rear, shell_h - wall_t, shell_h, COL_METAL_STEEL)
+
+    def add_side_band(tag: str, za: float, zb: float, slices: int) -> None:
+        step = (zb - za) / slices
+        for i in range(slices):
+            z0 = za + i * step
+            z1 = za + (i + 1) * step
+            xo = x_out(0.5 * (z0 + z1))
+            xi = xo - wall_t
+            add_box(f"shell_l_{tag}_{i}", -xo, y_front, -xi, y_rear, z0, z1, COL_METAL_STEEL)
+            add_box(f"shell_r_{tag}_{i}", xi, y_front, xo, y_rear, z0, z1, COL_METAL_STEEL)
+
+    add_side_band("bot", wall_t, r_out, 3)
+    add_side_band("mid", r_out, shell_h - r_out, 1)
+    add_side_band("top", shell_h - r_out, shell_h - wall_t, 3)
+    add_box("front_lip", -(hw - r_out), y_front, hw - r_out, y_front + 0.30, shell_h, shell_h + 0.08, COL_METAL_STEEL)
+
+    # Rear black insulator + central mating tongue + gold contacts
+    add_box("rear_insulator", -3.81, 2.39, 3.81, y_rear, wall_t, shell_h - wall_t, COL_HOUSING_BLACK)
+    add_box("tongue", -3.35, -3.05, 3.35, 2.39, 1.26, 1.90, COL_HOUSING_BLACK)
+    for idx in range(8):
+        cx = -2.85 + idx * (5.70 / 7.0)
+        add_box(f"tongue_ct_top_{idx}", cx - 0.12, -2.85, cx + 0.12, 2.15, 1.90, 1.95, COL_METAL_GOLD)
+        add_box(f"tongue_ct_bot_{idx}", cx - 0.12, -2.85, cx + 0.12, 2.15, 1.21, 1.26, COL_METAL_GOLD)
+
+    # 12 individual SMD rear signal leads aligned to HRO TYPE-C-31-M-12 pad coordinates
+    leads = [
+        (-3.25, 0.38),
+        (-2.45, 0.38),
+        (-1.75, 0.20),
+        (-1.25, 0.20),
+        (-0.75, 0.20),
+        (-0.25, 0.20),
+        (0.25, 0.20),
+        (0.75, 0.20),
+        (1.25, 0.20),
+        (1.75, 0.20),
+        (2.45, 0.38),
+        (3.25, 0.38),
+    ]
+    for idx, (lx, lw) in enumerate(leads):
+        add_box(f"smd_lead_{idx}", lx - lw * 0.5, y_rear - 0.05, lx + lw * 0.5, 4.65, 0.0, 0.30, COL_METAL_SILVER)
+    add_box("lead_carrier", -3.69, y_rear, 3.69, y_rear + 0.45, 0.30, 0.95, COL_HOUSING_BLACK)
+
+    # 4 flush THT shield anchor tabs
+    for idx, (x0, x1, y0, y1) in enumerate([
+        (-4.47, -4.11, 2.58, 3.68),
+        (-4.47, -4.11, -1.49, -0.61),
+        (4.11, 4.47, 2.58, 3.68),
+        (4.11, 4.47, -1.49, -0.61),
+    ]):
+        add_box(f"shield_tab_{idx}", x0, y0, x1, y1, -1.35, r_out, COL_METAL_STEEL)
+
+    w.solid_product("USB_C_Receptacle_HRO_TYPE-C-31-M-12", "USB_C_Receptacle_HRO_TYPE-C-31-M-12", solids)
+    return w.finish("usb-c-hro-type-c-31-m-12.step", "AIR-eda HRO TYPE-C-31-M-12 USB-C Receptacle")
+
+
+def gen_pmod_pinsocket_2x06_horizontal() -> str:
+    """Generate 2x6 2.54mm right-angle female pin socket (PMOD receptacle facing -X)."""
+    w = StepWriter()
+    solids: list[int] = []
+    pitch = 2.54
+    n_rows = 2
+    pin_w = 0.64
+    tail_len = 2.92
+    x_rear = -3.937
+    x_front = -12.69
+    pocket_x0 = x_front + 1.65
+    y_min = -13.97
+    y_max = 1.27
+    z_top = n_rows * pitch
+    hole_s = 1.22
+    wall_t = (pitch - hole_s) * 0.5
+
+    def add_box(name: str, x0: float, y0: float, x1: float, y1: float, z0: float, z1: float, col: tuple[float, float, float]) -> None:
+        s = w.box(name, x0, y0, x1, y1, z0, z1)
+        w.colour(s, col)
+        solids.append(s)
+
+    # Solid rear shroud
+    add_box("socket_rear", pocket_x0, y_min, x_rear, y_max, 0.0, z_top, COL_HOUSING_BLACK)
+
+    # Front perforated mating grid + recessed gold contacts
+    add_box("face_bot", x_front, y_min, pocket_x0, y_max, 0.0, wall_t, COL_HOUSING_BLACK)
+    add_box("face_mid", x_front, y_min, pocket_x0, y_max, pitch - wall_t, pitch + wall_t, COL_HOUSING_BLACK)
+    add_box("face_top", x_front, y_min, pocket_x0, y_max, z_top - wall_t, z_top, COL_HOUSING_BLACK)
+
+    col_ys = [-(5 - c) * pitch for c in range(6)]  # -12.70 .. 0.0
+    for r in range(n_rows):
+        bz0 = r * pitch + wall_t
+        bz1 = (r + 1) * pitch - wall_t
+        z_mid = 0.5 * (bz0 + bz1)
+        y_cursor = y_min
+        for c_idx, yc in enumerate(col_ys):
+            hv0 = yc - hole_s * 0.5
+            hv1 = yc + hole_s * 0.5
+            add_box(f"septum_{r}_{c_idx}", x_front, y_cursor, pocket_x0, hv0, bz0, bz1, COL_HOUSING_BLACK)
+            cw = hole_s * 0.55
+            ch = hole_s * 0.35
+            add_box(
+                f"contact_{r}_{c_idx}",
+                x_front + 0.58,
+                yc - cw * 0.5,
+                pocket_x0,
+                yc + cw * 0.5,
+                z_mid - ch * 0.5,
+                z_mid + ch * 0.5,
+                COL_METAL_GOLD,
+            )
+            y_cursor = hv1
+        add_box(f"septum_{r}_end", x_front, y_cursor, pocket_x0, y_max, bz0, bz1, COL_HOUSING_BLACK)
+
+    # 12 right-angle L-shaped THT solder tails (row X=0 is outer highest, row X=-2.54 is inner lower)
+    row_xs = [(0.0, 1.5), (-2.54, 0.5)]
+    for col_idx in range(6):
+        yc = -col_idx * pitch
+        for row_idx, (px, z_level) in enumerate(row_xs):
+            zc = z_level * pitch
+            idx = col_idx * 2 + row_idx
+            add_box(
+                f"pin_{idx}_v",
+                px - pin_w * 0.5,
+                yc - pin_w * 0.5,
+                px + pin_w * 0.5,
+                yc + pin_w * 0.5,
+                -tail_len,
+                zc + pin_w * 0.5,
+                COL_METAL_SILVER,
+            )
+            add_box(
+                f"pin_{idx}_h",
+                x_rear - 0.3,
+                yc - pin_w * 0.5,
+                px + pin_w * 0.5,
+                yc + pin_w * 0.5,
+                zc - pin_w * 0.5,
+                zc + pin_w * 0.5,
+                COL_METAL_SILVER,
+            )
+
+    w.solid_product("PinSocket_2x06_P2.54mm_Horizontal", "PinSocket_2x06_P2.54mm_Horizontal", solids)
+    return w.finish("pmod-pinsocket-2x06-horizontal.step", "AIR-eda PMOD 2x6 2.54mm Horizontal Pin Socket")
+
+
 MODELS = [
     {
         "slug": "renesas-lqfp48-7x7",
@@ -401,12 +578,31 @@ MODELS = [
         "source": "AIR-eda parametric B-Rep STEP (Vishay WSLP1206 3.2x1.6mm)",
         "step_fn": gen_vishay_wslp1206,
     },
+    {
+        "pack": "air-connectors",
+        "slug": "usb-c-hro-type-c-31-m-12",
+        "footprints": ["Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"],
+        "license": "CC0-1.0",
+        "author": "AIR-eda",
+        "source": "AIR-eda parametric B-Rep STEP (HRO TYPE-C-31-M-12 USB-C Receptacle)",
+        "step_fn": gen_usb_c_hro_type_c_31_m_12,
+    },
+    {
+        "pack": "air-connectors",
+        "slug": "pmod-pinsocket-2x06-horizontal",
+        "footprints": ["Connector_PinSocket_2.54mm:PinSocket_2x06_P2.54mm_Horizontal"],
+        "license": "CC0-1.0",
+        "author": "AIR-eda",
+        "source": "AIR-eda parametric B-Rep STEP (PMOD 2x6 2.54mm Horizontal Pin Socket)",
+        "step_fn": gen_pmod_pinsocket_2x06_horizontal,
+    },
 ]
 
 
 def main() -> None:
     for entry in MODELS:
-        d = OUT_PACK / entry["slug"]
+        pack_dir = ROOT / "models" / entry.get("pack", "air-vendor")
+        d = pack_dir / entry["slug"]
         d.mkdir(parents=True, exist_ok=True)
         step_text = entry["step_fn"]()
         (d / "model.step").write_text(step_text, encoding="utf-8", newline="\n")

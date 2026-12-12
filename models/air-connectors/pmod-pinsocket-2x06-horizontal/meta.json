@@ -1,0 +1,23 @@
+{
+  "footprints": [
+    "Connector_PinSocket_2.54mm:PinSocket_2x06_P2.54mm_Horizontal"
+  ],
+  "license": "CC0-1.0",
+  "author": "AIR-eda",
+  "source": "AIR-eda parametric B-Rep STEP (PMOD 2x6 2.54mm Horizontal Pin Socket)",
+  "offset": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "rotate": [
+    0.0,
+    0.0,
+    0.0
+  ]
+}
